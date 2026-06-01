@@ -125,7 +125,7 @@ start_service() {
 	config_load youtubeUnblock
 	parse_general_options youtubeUnblock
 
-	echo "youtubeUnblock is running as: '$PROG $OPTS $POST_ARGS'"
+	echo "YT-DPI запущен как: '$PROG $OPTS $POST_ARGS'"
 
 	procd_open_instance 'youtubeUnblock'
 	procd_set_param command $PROG $OPTS $POST_ARGS

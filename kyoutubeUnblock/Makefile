@@ -18,7 +18,7 @@ include $(INCLUDE_DIR)/package.mk
 define KernelPackage/youtubeUnblock
 	SECTION:=net
 	CATEGORY:=Networking
-	TITLE:=kmod youtubeUnblock
+	TITLE:=kmod YT-DPI
 	VERSION:=$(LINUX_VERSION)$(if $(PKG_VERSION),.$(PKG_VERSION))~$(shell echo $(PKG_REV) | cut -c 1-7)-r$(if $(PKG_RELEASE),$(PKG_RELEASE),$(LINUX_RELEASE))
 	FILES:=$(PKG_BUILD_DIR)/kyoutubeUnblock.$(LINUX_KMOD_SUFFIX)
 	DEPENDS:=+kmod-nf-conntrack

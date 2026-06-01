@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# youtubeUnblock.youtubeUnblock.frag is used to automatically update old configuration to new one.
+# YT-DPI/youtubeUnblock.frag is used to automatically update old configuration to new one.
 
 if [ "$1" != "--force" ] \
 	&& [ -z "$(uci -q get youtubeUnblock.youtubeUnblock.frag)" ] \

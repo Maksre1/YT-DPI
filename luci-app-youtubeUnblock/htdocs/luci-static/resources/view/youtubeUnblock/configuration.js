@@ -17,21 +17,21 @@ return view.extend({
 	renderSectionTLSConfigs: function(s) {
 		let o;
 
-		o = s.option(form.Flag, "tls_enabled", _("TLS enabled"), _("Disable this flag if you want not to process TLS traffic in current section. May be used if you want to set only UDP-based policy."));
+		o = s.option(form.Flag, "tls_enabled", _("TLS включён"), _("Отключите, если в этой секции не нужно обрабатывать TLS-трафик. Полезно, если нужна только UDP-политика."));
 		o.enabled = '1';
 		o.disabled = '0';
 		o.default = o.enabled;
 		o.rmempty = false;
 
 
-		o = s.option(form.Flag, "fake_sni", _("Fake sni"), _("This flag enables fake-sni which forces youtubeUnblock to send at least three packets instead of one with TLS ClientHello: Fake ClientHello, 1st part of original ClientHello, 2nd part of original ClientHello. This flag may be related to some Operation not permitted error messages, so before open an issue refer to Troubleshooting for EPERMS."));
+		o = s.option(form.Flag, "fake_sni", _("Подделка SNI"), _("Включает fake-SNI: вместо одного ClientHello отправляется несколько пакетов. Если появляются ошибки Operation not permitted, сначала проверьте troubleshooting."));
 		o.depends('tls_enabled', '1');
 		o.enabled = '1'
 		o.disabled = '0'
 		o.default = o.disabled;
 		o.rmempty = false;
 
-		o = s.option(form.ListValue, "faking_strategy", _("Faking strategy"), `
+		o = s.option(form.ListValue, "faking_strategy", _("Стратегия подделки"), `
 			This flag determines the strategy of fake packets invalidation. 
 			<ul style="list-style: disc">
 			<li><code>randseq</code> specifies that random sequence/acknowledgment random will be set. This option may be handled by provider which uses conntrack with drop on invalid conntrack state firewall rule enabled. </li>
@@ -51,22 +51,22 @@ return view.extend({
 		o.default = "pastseq";
 		o.rmempty = false;
 
-		o = s.option(form.Value, "faking_ttl", _("Faking ttl"), _("Tunes the time to live (TTL) of fake SNI messages. TTL is specified like that the packet will go through the DPI system and captured by it, but will not reach the destination server."));
+		o = s.option(form.Value, "faking_ttl", _("TTL подделки"), _("TTL для поддельного SNI-пакета. Пакет должен пройти DPI, но не дойти до сервера."));
 		o.depends("faking_strategy", "ttl");
 		o.default = 8;
 		o.rmempty = false;
 
-		o = s.option(form.Value, "fake_seq_offset", _("Fake seq offset"), _("Tunes the offset from original sequence number for fake packets. Used by randseq faking strategy. If 0, random sequence number will be set."));
+		o = s.option(form.Value, "fake_seq_offset", _("Смещение seq"), _("Смещение от исходного sequence number для поддельных пакетов. Используется стратегией randseq. Если 0, число будет случайным."));
 		o.depends("faking_strategy", "randseq");
 		o.default = 10000;
 		o.rmempty = false;
 
-		o = s.option(form.Value, "fake_sni_seq_len", _("Fake sni seq len"), _("This flag specifies youtubeUnblock to build a complicated construction of fake client hello packets. length determines how much fakes will be sent."));
+		o = s.option(form.Value, "fake_sni_seq_len", _("Длина fake SNI"), _("Определяет, сколько поддельных ClientHello будет отправлено."));
 		o.depends("fake_sni", "1")
 		o.default = 1;
 		o.rmempty = false;
 
-		o = s.option(form.ListValue, "fake_sni_type", _("Fake sni type"), _("This flag specifies which faking message type should be used for fake packets. For random, the message of the random length and with random payload will be sent. For default the default payload (sni=www.google.com) is used. And for the custom option, the payload from --fake-custom-payload section utilized. Defaults to <code>default</code>."));
+		o = s.option(form.ListValue, "fake_sni_type", _("Тип fake SNI"), _("Тип сообщения для поддельного пакета. Для random используется случайная длина и payload. Для default используется стандартный payload, для custom - payload из поля ниже."));
 		o.depends("fake_sni", "1");
 		o.widget="radio";
 		o.value("default", "default");
@@ -75,10 +75,10 @@ return view.extend({
 		o.default = "default";
 		o.rmempty = false;
 
-		o = s.option(form.Value, "fake_custom_payload", _("Fake custom payload"), _("Useful with --fake-sni-type=custom. You should specify the payload for fake message manually. Use hex format: --fake-custom-payload=0001020304 mean that 5 bytes sequence: 0x00, 0x01, 0x02, 0x03, 0x04 used as fake."));
+		o = s.option(form.Value, "fake_custom_payload", _("Свои данные fake"), _("Используется с fake-sni-type=custom. Укажите payload вручную в hex-формате."));
 		o.depends("fake_sni_type", "custom");
 
-		o = s.option(form.ListValue, "frag", _("Fragmentation strategy"), _("Specifies the fragmentation strategy for the packet. Tcp is used by default. Ip fragmentation may be blocked by DPI system. None specifies no fragmentation. Probably this won't work, but may be will work for some fake sni strategies."));
+		o = s.option(form.ListValue, "frag", _("Стратегия фрагментации"), _("Определяет, как дробить пакет. По умолчанию используется TCP. IP-фрагментация может блокироваться DPI. None отключает фрагментацию."));
 		o.depends('tls_enabled', '1');
 		o.widget="radio";
 		o.value("tcp", "tcp");
@@ -87,7 +87,7 @@ return view.extend({
 		o.default = "tcp";
 		o.rmempty = false;
 
-		o = s.option(form.Flag, "frag_sni_reverse", _("Frag sni reverse"), _("Specifies youtubeUnblock to send ClientHello fragments in the reverse order."));
+		o = s.option(form.Flag, "frag_sni_reverse", _("Фрагменты в обратном порядке"), _("Отправлять фрагменты ClientHello в обратном порядке."));
 		o.depends("frag", "tcp");
 		o.depends("frag", "ip");
 		o.enabled = '1'
@@ -95,7 +95,7 @@ return view.extend({
 		o.default = o.enabled;
 		o.rmempty = false;
 
-		o = s.option(form.Flag, "frag_sni_faked", _("Frag sni faked"), _("Specifies youtubeUnblock to send fake packets near ClientHello (fills payload with zeroes)."));
+		o = s.option(form.Flag, "frag_sni_faked", _("Фальшивые фрагменты"), _("Отправлять поддельные пакеты рядом с ClientHello."));
 		o.depends("frag", "tcp");
 		o.depends("frag", "ip");
 		o.enabled = '1'
@@ -103,7 +103,7 @@ return view.extend({
 		o.default = o.disabled;
 		o.rmempty = false;
 
-		o = s.option(form.Flag, "frag_middle_sni", _("Frag middle sni"), _("With this options youtubeUnblock will split the packet in the middle of SNI data."));
+		o = s.option(form.Flag, "frag_middle_sni", _("Резать посередине SNI"), _("Разделять пакет посередине SNI-данных."));
 		o.depends("frag", "tcp");
 		o.depends("frag", "ip");
 		o.enabled = '1'
@@ -111,30 +111,30 @@ return view.extend({
 		o.default = o.enabled;
 		o.rmempty = false;
 
-		o = s.option(form.Value, "frag_sni_pos", _("Frag sni pos"), _("With this option youtubeUnblock will split the packet at the position pos."));
+		o = s.option(form.Value, "frag_sni_pos", _("Позиция разреза"), _("Разделять пакет в указанной позиции."));
 		o.depends("frag", "tcp");
 		o.depends("frag", "ip");
 		o.rmempty = false;
 		o.default = 1;
 
-		o = s.option(form.Value, "seg2delay", _("seg2delay"), _("This flag forces youtubeUnblock to wait a little bit before send the 2nd part of the split packet."));
+		o = s.option(form.Value, "seg2delay", _("Задержка 2-го сегмента"), _("Задержка перед отправкой второй части разделённого пакета."));
 		o.depends('tls_enabled', '1');
 		o.default = 0;
 
-		o = s.option(form.Value, "fk_winsize", _("Fragmentation winsize"), _("Specifies window size for the fragmented TCP packet. Applicable if you want for response to be fragmented. May slowdown connection initialization. Pass 0 if you don't want this."));
+		o = s.option(form.Value, "fk_winsize", _("Окно фрагментации"), _("Размер окна для фрагментированного TCP-пакета."));
 		o.depends("frag", "tcp");
 		o.depends("frag", "ip");
 		o.default = 0;
 		o.rmempty = false;
 		
-		o = s.option(form.Flag, "synfake", _("Synfake"), _("If 1, syn payload will be sent before each request. The idea is taken from syndata from zapret project. Syn payload will normally be discarded by endpoint but may be handled by TSPU. This option sends normal fake in that payload. Please note, that the option works for all the sites, so --sni-domains won't change anything."));
+		o = s.option(form.Flag, "synfake", _("Synfake"), _("Если включено, перед каждым запросом отправляется SYN-payload."));
 		o.depends('tls_enabled', '1');
 		o.enabled = "1";
 		o.disabled = "0";
 		o.default = o.disabled;
 		o.rmempty = false;
 
-		o = s.option(form.Value, "synfake_len", _("synfake len"), _("The fake packet sent in synfake may be too large. If you experience issues, lower up synfake-len. where len stands for how much bytes should be sent as syndata. Pass 0 if you want to send an entire fake packet."));
+		o = s.option(form.Value, "synfake_len", _("Длина synfake"), _("Размер payload для synfake."));
 		o.depends("synfake", "1");
 		o.default = 0;
 		o.rmempty = false;	
@@ -142,13 +142,13 @@ return view.extend({
 	renderSectionUDPConfigs: function(s) {
 		let o;
 
-		o = s.option(form.Flag, "quic_drop", _("QUIC drop"), _("Drop all QUIC packets which goes to youtubeUnblock. Won't affect any other UDP packets. Please note, because of <code>--udp-mode=drop</code> it may conflict with other filter options. Make sure to use multiple sections."));
+		o = s.option(form.Flag, "quic_drop", _("Блокировать QUIC"), _("Блокировать QUIC-пакеты, попавшие в YT-DPI. Не влияет на другие UDP-пакеты."));
 		o.enabled = '1'
 		o.disabled = '0'
 		o.default = o.disabled;
 		o.rmempty = false;
 
-		o = s.option(form.ListValue, "udp_mode", _("UDP mode"), _("This flag specifies udp handling strategy. If <code>drop</code> udp packets will be dropped (useful for quic when browser can fallback to tcp), if <code>fake</code> udp will be faked."));
+		o = s.option(form.ListValue, "udp_mode", _("Режим UDP"), _("Стратегия обработки UDP: drop - удалять, fake - подделывать."));
 		o.widget = "radio"
 		o.depends("quic_drop", "0");
 		o.value("fake", "fake");
@@ -156,7 +156,7 @@ return view.extend({
 		o.default = "fake";
 		o.rmempty = false;
 
-		o = s.option(form.ListValue, "udp_faking_strategy", _("UDP faking strategy"), _("Faking strategy for udp. <code>checksum</code> will fake UDP checksum, <code>ttl</code> won't fake but will make UDP content relatively small, <code>none</code> is no faking."));
+		o = s.option(form.ListValue, "udp_faking_strategy", _("Стратегия подделки UDP"), _("checksum - подменить UDP checksum, ttl - ограничить TTL, none - не подделывать."));
 		o.widget = "radio"
 		o.depends("quic_drop", "0");
 		o.value("none", "none");
@@ -166,27 +166,27 @@ return view.extend({
 		o.rmempty = false;
 
 
-		o = s.option(form.Value, "udp_fake_seq_len", _("UDP fake seq length"), _("Specifies how much faking packets will be sent over the network."));
+		o = s.option(form.Value, "udp_fake_seq_len", _("Длина серии UDP fake"), _("Сколько поддельных пакетов отправлять."));
 		o.depends("udp_mode", "fake");
 		o.default = 6
 		o.rmempty = false;
 
-		o = s.option(form.Value, "udp_fake_len", _("UDP fake length"), _("Size of udp fake payload (typically payload is zeroes)."));
+		o = s.option(form.Value, "udp_fake_len", _("Длина UDP fake"), _("Размер поддельного UDP payload."));
 		o.depends("udp_mode", "fake");
 		o.default = 64
 		o.rmempty = false;
 
-		o = s.option(form.DynamicList, "udp_dport_filter", _("UDP dport filter"), _("Filter the UDP destination ports. Specify the ports you want to be handled by youtubeUnblock. Valid inputs are port number or port range (e.g. 200-500). Please note, it may conflict with <code>--quic-drop</code> since it setts <code>--udp-mode</code> to drop globally. So, make sure to handle it in a different config section."));
+		o = s.option(form.DynamicList, "udp_dport_filter", _("Фильтр UDP портов"), _("Укажите UDP-порты или диапазоны портов, которые должен обрабатывать YT-DPI."));
 		o.depends("quic_drop", "0");
 
-		o = s.option(form.Flag, "udp_stun_filter", _("UDP stun filter"), _("Filter all the UDP STUN request packets. Very useful for voice chats. Please note, it may conflict with <code>--quic-drop</code> since it setts <code>--udp-mode</code> to drop globally. So, make sure to handle it in a different config section."));
+		o = s.option(form.Flag, "udp_stun_filter", _("Фильтр UDP STUN"), _("Полезно для голосовых чатов."));
 		o.depends("quic_drop", "0");
 		o.enabled = '1'
 		o.disabled = '0'
 		o.default = o.disabled;
 		o.rmempty = false;
 
-		o = s.option(form.ListValue, "udp_filter_quic", _("UDP QUIC filter"), _("Enables QUIC filtering for UDP handler. If disabled, quic won't be processed, if all, all quic initial packets will be handled."));
+		o = s.option(form.ListValue, "udp_filter_quic", _("Фильтр UDP QUIC"), _("Включить фильтрацию QUIC для UDP-обработчика."));
 		o.widget = "radio"
 		o.depends("quic_drop", "0");
 		o.value("disabled", "disabled");
@@ -198,21 +198,21 @@ return view.extend({
 	renderDomainConfigs: function(s) {
 		let o;
 
-		o = s.option(form.Flag, "all_domains", _("Target all domains"), _("Use this option if you want for every ClientHello to be handled"));
+		o = s.option(form.Flag, "all_domains", _("Все домены"), _("Обрабатывать каждый ClientHello."));
 		o.enabled = "1";
 		o.disabled = "0";
 		o.default = o.disabled;
 		o.rmempty = false;
 
-		o = s.option(form.DynamicList, "sni_domains", _("Sni domains"), _("List of domains you want to be handled by SNI."));
+		o = s.option(form.DynamicList, "sni_domains", _("Домены SNI"), _("Список доменов, которые нужно обрабатывать."));
 		o.depends("all_domains", "0");
 		o.default = ["googlevideo.com", "ggpht.com", "ytimg.com", "youtube.com", "play.google.com", "youtu.be", "googleapis.com", "googleusercontent.com", "gstatic.com", "l.google.com"];
 
 
-		o = s.option(form.DynamicList, "exclude_domains", _("Excluded domains"), _("List of domains to be excluded from targeting."));
+		o = s.option(form.DynamicList, "exclude_domains", _("Исключённые домены"), _("Домены, которые нужно исключить."));
 
 
-		o = s.option(form.ListValue, "sni_detection", _("SNI detection"), _("Specifies how to detect SNI. Parse will normally detect it by parsing the Client Hello message. Brute will go through the entire message and check possibility of SNI occurrence. Please note, that when --sni-domains option is not all brute will be O(nm) time complexity where n stands for length of the message and m is number of domains."));
+		o = s.option(form.ListValue, "sni_detection", _("Определение SNI"), _("Parse обычно ищет SNI в ClientHello. Brute проходит по всему сообщению и проверяет возможное вхождение SNI."));
 		o.widget="radio";
 		o.value("parse", "parse");
 		o.value("brute", "brute");
@@ -221,29 +221,29 @@ return view.extend({
 	renderGeneralConfigs: function(s) {
 		let o;
 
-		o = s.option(form.Flag, "silent", _("Silent"), _("Disables verbose mode"));
+		o = s.option(form.Flag, "silent", _("Тихий режим"), _("Отключить подробные сообщения"));
 		o.defalt = "0"
 		o.depends({"trace": "1", "!reverse": true});
 
-		o = s.option(form.Flag, "trace", _("Trace"), _("Maximum verbosity for debug purposes"));
+		o = s.option(form.Flag, "trace", _("Трассировка"), _("Максимально подробный режим для отладки"));
 		o.defalt = "0"
                 o.depends({"silent": "1", "!reverse": true});
 
-		o = s.option(form.Flag, "no_gso", _("No gso"), _("Disables support for Google Chrome fat packets which uses GSO. This feature is well tested now, so this flag probably won't fix anything."));
+		o = s.option(form.Flag, "no_gso", _("Отключить GSO"), _("Отключить поддержку GSO-пакетов."));
 
-		o = s.option(form.Flag, "no_ipv6", _("Disable ipv6"), _("Disables support for ipv6. May be useful if you don't want for ipv6 socket to be opened."));
+		o = s.option(form.Flag, "no_ipv6", _("Отключить IPv6"), _("Отключает поддержку IPv6."));
 
-		o = s.option(form.Value, "packet_mark", _("Packet mark"), _("Use this option if youtubeUnblock conflicts with other systems rely on packet mark. Note that you may want to change accept rule for iptables to follow the mark."));
-		o = s.option(form.Value, "post_args", _("Post args"), _("Anything you pass here will be passed to youtubeUnblock as raw args"));
+		o = s.option(form.Value, "packet_mark", _("Метка пакета"), _("Используйте, если возникает конфликт с другими сервисами, использующими packet mark."));
+		o = s.option(form.Value, "post_args", _("Доп. аргументы"), _("Всё, что указано здесь, передаётся как сырые аргументы."));
 	},
 
 	render: function(result) {
 		let m, s, o;
 
-		m = new form.Map('youtubeUnblock', _('youtubeUnblock - Configuration'), _("Check the README for more details <a href=\"https://github.com/Waujito/youtubeUnblock\">https://github.com/Waujito/youtubeUnblock</a>"));
+		m = new form.Map('youtubeUnblock', _('YT-DPI - Конфигурация'), _("Подробности смотрите в README: <a href=\"https://github.com/Waujito/youtubeUnblock\">https://github.com/Waujito/youtubeUnblock</a>"));
 
 		const general_section = m.section(form.NamedSection, "youtubeUnblock", "youtubeUnblock");
-		o = general_section.option(form.ListValue, "conf_strat", _("Configuration strategy"), _("Select to configure youtubeUnblock with plain arguments or with interactive flags"));
+		o = general_section.option(form.ListValue, "conf_strat", _("Способ настройки"), _("Выберите: задавать параметры вручную строкой или через понятные переключатели"));
 		o.widget = "radio";
 		o.value("args");
 		o.value("ui_flags");
@@ -254,13 +254,13 @@ return view.extend({
 		o.depends("conf_strat", "args");
 
 		o = general_section.option(form.SectionValue, "_flags_section", 
-			form.NamedSection, "youtubeUnblock", "youtubeUnblock", _("UI Flags configuration"));
+			form.NamedSection, "youtubeUnblock", "youtubeUnblock", _("Настройка через интерфейс"));
 		o.depends("conf_strat", "ui_flags");
 
 		const flags_section = o.subsection;
 		this.renderGeneralConfigs(flags_section);
 
-		o = flags_section.option(form.SectionValue, "_subsections_section", form.GridSection, "section", _("Section configs"), _("Note that sections will be executed in reverse order: from last section to first. After section handles the packet, it stops processing in the next sections"))
+		o = flags_section.option(form.SectionValue, "_subsections_section", form.GridSection, "section", _("Секции правил"), _("Секции применяются в обратном порядке: от последней к первой. Когда секция уже обработала пакет, дальше он не идёт."));
 		const subsects_section = o.subsection;
 		subsects_section.addremove = true;
 		subsects_section.anonymous = true;
@@ -268,10 +268,10 @@ return view.extend({
 		subsects_section.cloneable = true;
 
 		subsects_section.sectiontitle = function(section_id) {
-			return uci.get('youtubeUnblock', section_id, 'name') || _('Unnamed section');
+			return uci.get('youtubeUnblock', section_id, 'name') || _('Безымянная секция');
 		};
 
-		o = subsects_section.option(form.Flag, "enabled", _("Enabled"));
+		o = subsects_section.option(form.Flag, "enabled", _("Включено"));
 		o.enabled = '1';
 		o.disabled = '0';
 		o.default = '1';
@@ -279,14 +279,14 @@ return view.extend({
 		o.editable = true;
 		o.rmempty = false;
 
-		subsects_section.tab('general', _("General"));
+		subsects_section.tab('general', _("Общее"));
 
-		o = subsects_section.taboption('general', form.Value, "name", _("Name"));
-		o.placeholder = _('Unnamed section');
+		o = subsects_section.taboption('general', form.Value, "name", _("Имя"));
+		o.placeholder = _('Безымянная секция');
 		o.modalonly = true;
 
 
-		o = subsects_section.taboption('general', form.Value, "section_post_args", _("Section post args"), _("Section-specific post arguments"));
+		o = subsects_section.taboption('general', form.Value, "section_post_args", _("Параметры секции"), _("Аргументы, применяемые только к этой секции"));
 		o.modalonly = true;
 
 		
@@ -296,7 +296,7 @@ return view.extend({
 			return o;
 		}});
 
-		subsects_section.tab('domains', _("Domains"));
+		subsects_section.tab('domains', _("Домены"));
 		this.renderDomainConfigs({option(optionclass, ...classargs) {
 			const o = subsects_section.taboption('domains', optionclass, ...classargs);
 			o.modalonly = true;

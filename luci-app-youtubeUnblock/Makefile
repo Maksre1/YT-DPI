@@ -1,6 +1,6 @@
 include $(TOPDIR)/rules.mk
 
-LUCI_TITLE:=LuCI Support for youtubeUnblock
+LUCI_TITLE:=LuCI-поддержка YT-DPI
 LUCI_DEPENDS:=+luci-base
 
 PKG_LICENSE:=GPL

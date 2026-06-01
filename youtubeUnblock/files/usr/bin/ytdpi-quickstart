@@ -1,0 +1,65 @@
+#!/bin/sh
+
+set -eu
+
+say() {
+	printf '%s\n' "$*"
+}
+
+section() {
+	printf '\n[%s]\n' "$*"
+}
+
+backend="unknown"
+if command -v nft >/dev/null 2>&1; then
+	backend="nftables"
+elif command -v iptables >/dev/null 2>&1; then
+	backend="iptables"
+fi
+
+section "YT-DPI: быстрое определение"
+
+if [ -f /etc/openwrt_release ]; then
+	say "Система: OpenWrt"
+	grep -E 'DISTRIB_RELEASE|DISTRIB_TARGET|DISTRIB_ARCH' /etc/openwrt_release 2>/dev/null || true
+else
+	say "Система: Linux или совместимая прошивка"
+fi
+
+say "Firewall backend: $backend"
+
+section "Что ставить"
+case "$backend" in
+	nftables)
+		say "Рекомендуется:"
+		say "- kmod-nft-queue"
+		say "- kmod-nf-conntrack"
+		say "- пакет YT-DPI / youtubeUnblock"
+		;;
+	iptables)
+		say "Рекомендуется:"
+		say "- kmod-ipt-nfqueue"
+		say "- iptables-mod-nfqueue"
+		say "- kmod-ipt-conntrack-extra"
+		say "- iptables-mod-conntrack-extra"
+		say "- пакет YT-DPI / youtubeUnblock"
+		;;
+	*)
+		say "Не удалось автоматически определить backend."
+		say "Проверьте, что доступны nftables или iptables."
+		;;
+esac
+
+section "Быстрый сценарий"
+say "1. Установите пакет."
+say "2. Откройте LuCI -> Services -> YT-DPI."
+say "3. Выберите рекомендуемый режим."
+say "4. Нажмите Save & Apply."
+say "5. Перезагрузите firewall."
+
+section "Если не работает"
+say "- Проверьте offloading."
+say "- Проверьте, что применились правила firewall."
+say "- Посмотрите status и logs в LuCI."
+say "- Начните с профиля совместимости."
+

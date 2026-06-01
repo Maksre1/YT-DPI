@@ -16,7 +16,7 @@ include $(INCLUDE_DIR)/package.mk
 define Package/youtubeUnblock
 	SECTION:=services
 	CATEGORY:=Networking
-	TITLE:=youtubeUnblock
+	TITLE:=YT-DPI
 	DEPENDS:=+libpthread
 	URL:=https://github.com/Waujito/youtubeUnblock
 	MAINTAINER:=Vadim Vetrov <vetrovvd@gmail.com>
@@ -24,7 +24,7 @@ define Package/youtubeUnblock
 endef
 
 define Package/youtubeUnblock/description
-	Bypasses Googlevideo detection systems that relies on SNI
+	Обходит DPI-системы, которые используют SNI для распознавания трафика
 endef
 
 define Build/Prepare
@@ -52,6 +52,8 @@ define Package/youtubeUnblock/install
 	$(INSTALL_DATA) ./files/nftables.d/537-youtubeUnblock.nft $(1)/usr/share/nftables.d/ruleset-post/537-youtubeUnblock.nft
 	$(INSTALL_DIR) $(1)/usr/share/youtubeUnblock/
 	$(INSTALL_BIN) ./files/etc/uci-defaults/99-youtubeUnblock.sh $(1)/usr/share/youtubeUnblock/youtubeUnblock_defaults.sh
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_BIN) ./files/usr/bin/ytdpi-quickstart $(1)/usr/bin/ytdpi-quickstart
 endef
 
 define Package/youtubeUnblock/postinst

@@ -73,7 +73,7 @@ return view.extend({
 	render: function(result) {
 		let m, s, o;
 "youtubeUnblock", "youtubeUnblock", "Bypasses Deep Packet Inspection (DPI) systems that rely on SNI"
-		m = new form.Map('youtubeUnblock', 'youtubeUnblock', _("Bypasses Deep Packet Inspection (DPI) systems that rely on SNI. <br />	Check the README for more details <a href=\"https://github.com/Waujito/youtubeUnblock\">https://github.com/Waujito/youtubeUnblock</a>"));
+		m = new form.Map('youtubeUnblock', 'YT-DPI', _("Обходит системы Deep Packet Inspection (DPI), которые опираются на SNI. <br />Подробности смотрите в README: <a href=\"https://github.com/Waujito/youtubeUnblock\">https://github.com/Waujito/youtubeUnblock</a>"));
 
 		/*
 			poll runtime information
@@ -103,10 +103,10 @@ return view.extend({
 
 
 				if (res == "running") {
-					btn_status.textContent = "Stop";
+					btn_status.textContent = "Остановить";
 					btn_status.classList.add("cbi-button-negative");
 				} else {
-					btn_status.textContent = "Start";
+					btn_status.textContent = "Запустить";
 					btn_status.classList.add("cbi-button-positive");
 				}
 			});
@@ -140,12 +140,12 @@ return view.extend({
 				btn_autostart.classList.remove("disabled");
 
 				if (res.code == 0) {
-					autostart.textContent = "enabled";
-					btn_autostart.textContent = "Disable";
+					autostart.textContent = "включён";
+					btn_autostart.textContent = "Выключить";
 					btn_autostart.classList.add("cbi-button-negative");
 				} else {
-					autostart.textContent = "disabled";
-					btn_autostart.textContent = "Enable";
+					autostart.textContent = "выключен";
+					btn_autostart.textContent = "Включить";
 					btn_autostart.classList.add("cbi-button-positive");
 				}
 			});
@@ -158,7 +158,7 @@ return view.extend({
 				if (res) {
 					log.value = res.trim();
 				} else {
-					log.value = _('No related logs yet!');
+					log.value = _('Пока нет связанных логов');
 				}
 				log.scrollTop = log.scrollHeight;
 			});
@@ -171,17 +171,17 @@ return view.extend({
 		s = m.section(form.NamedSection, 'global');
 		s.render = L.bind(function(view, section_id) {
 			return E('div', { 'class': 'cbi-section' }, [
-				E('h3', _('Information')), 
+				E('h3', _('Информация')), 
 				E('div', { 'class': 'cbi-value' }, [
-					E('label', { 'class': 'cbi-value-title', 'style': 'padding-top:0rem' }, _('Version')),
+					E('label', { 'class': 'cbi-value-title', 'style': 'padding-top:0rem' }, _('Версия')),
 					E('div', { 'class': 'cbi-value-field spinning', 'id': 'ytb_version', 'style': 'color:#37c' },'\xa0')
 				]),
 				E('div', { 'class': 'cbi-value' }, [
-					E('label', { 'class': 'cbi-value-title', 'style': 'padding-top:0rem' }, _('Status')),
+					E('label', { 'class': 'cbi-value-title', 'style': 'padding-top:0rem' }, _('Статус')),
 					E('div', { 'class': 'cbi-value-field spinning', 'id': 'ytb_status', 'style': 'color:#37c' },'\xa0')
 				]),
 				E('div', { 'class': 'cbi-value' }, [
-					E('label', { 'class': 'cbi-value-title', 'style': 'padding-top:0rem' }, _('Autostart')),
+					E('label', { 'class': 'cbi-value-title', 'style': 'padding-top:0rem' }, _('Автозапуск')),
 					E('div', { 'class': 'cbi-value-field spinning', 'id': 'ytb_autostart', 'style': 'color:#37c' },'\xa0')
 				]),
 				E('div', { class: 'right' }, [
@@ -191,7 +191,7 @@ return view.extend({
 						'click': ui.createHandlerFn(this, function(event) {
 							return handleAction('autostart', event);
 						})
-					}, [ _('Autostart') ]),
+					}, [ _('Автозапуск') ]),
 					'\xa0\xa0\xa0',
 					E('button', {
 						'class': 'btn cbi-button cbi-button-inactive disabled spinning',
@@ -199,14 +199,14 @@ return view.extend({
 						'click': ui.createHandlerFn(this, function(event) {
 							return handleAction('status', event);
 						})
-					}, [ _('Status') ]),
+					}, [ _('Статус') ]),
 					'\xa0\xa0\xa0',
 					E('button', {
 						'class': 'btn cbi-button cbi-button-apply',
 						'click': ui.createHandlerFn(this, function(event) {
 							return handleAction('restart', event);
 						})
-					}, [ _('Restart') ]),
+					}, [ _('Перезапуск') ]),
 					'\xa0\xa0\xa0',
 					E('button', {
 						'class': 'btn cbi-button cbi-button-apply',
@@ -214,7 +214,7 @@ return view.extend({
 						'click': ui.createHandlerFn(this, function(event) {
 							return handleAction('fw_reload', event);
 						})
-					}, [ _('Firewall reload') ]),
+					}, [ _('Перезагрузить firewall') ]),
 					'\xa0\xa0\xa0',
 					E('button', {
 						'class': 'btn cbi-button cbi-button-negative',
@@ -222,18 +222,18 @@ return view.extend({
 						'click': ui.createHandlerFn(this, function(event) {
 							return handleAction('reset_configs', event);
 						})
-					}, [ _('Reset configuration') ]),
+					}, [ _('Сбросить конфигурацию') ]),
 
 				])
 			]);
 		}, o, this);
 
-		const logs_s = m.section(form.NamedSection, 'ytb_logs', _("Logs"), _("If you want to scroll logs, disable refreshing by clicking the button in the upper right corner of the screen"));
+		const logs_s = m.section(form.NamedSection, 'ytb_logs', _("Логи"), _("Чтобы прокручивать логи, отключите автообновление кнопкой в правом верхнем углу экрана"));
 		logs_s.render = L.bind(function(view, section_id) {
 			return E('div', { class: 'cbi-map' },
 				E('div', { class: 'cbi-section' }, [
-				E('h3', _('Logs')), 
-				E('div', { class: 'cbi-section-descr' }, _('If you want to scroll logs, disable refreshing by clicking the button in the upper right corner of the screen')),
+				E('h3', _('Логи')), 
+				E('div', { class: 'cbi-section-descr' }, _('Чтобы прокручивать логи, отключите автообновление кнопкой в правом верхнем углу экрана')),
 				E('textarea', {
 					'id': 'ytb_logger',
 					'style': 'width: 100% !important; padding: 5px; font-family: monospace',
@@ -251,4 +251,3 @@ return view.extend({
 	handleSaveApply: null,
 	handleSave: null,
 });
-
